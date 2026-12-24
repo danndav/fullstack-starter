@@ -13,6 +13,11 @@ export class UsersAdminService {
 
   async list(query: PaginationQueryDto): Promise<Paginated<UserResponseDto>> {
     const [users, total] = await this.users.findPage(query.page, query.limit);
-    return toPaginated(users.map((user) => UserFactory.toResponse(user)), total, query.page, query.limit);
+    return toPaginated(
+      users.map((user) => UserFactory.toResponse(user)),
+      total,
+      query.page,
+      query.limit,
+    );
   }
 }

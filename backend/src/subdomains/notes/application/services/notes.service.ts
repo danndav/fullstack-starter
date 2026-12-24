@@ -16,7 +16,12 @@ export class NotesService {
 
   async list(ctx: AuthenticatedContext, query: PaginationQueryDto): Promise<Paginated<NoteResponseDto>> {
     const [notes, total] = await this.notes.findPageForOwner(ctx.currentUser.id, query.page, query.limit);
-    return toPaginated(notes.map((note) => NoteFactory.toResponse(note)), total, query.page, query.limit);
+    return toPaginated(
+      notes.map((note) => NoteFactory.toResponse(note)),
+      total,
+      query.page,
+      query.limit,
+    );
   }
 
   async get(ctx: AuthenticatedContext, id: string): Promise<NoteResponseDto> {
