@@ -1,0 +1,11 @@
+# Each app has its own .gitignore; these are for the repo root.
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.test.example
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json

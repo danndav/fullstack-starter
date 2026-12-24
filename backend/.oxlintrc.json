@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "typescript/no-explicit-any": "off",
+    "typescript/no-floating-promises": "error",
+    "no-console": "error"
+  },
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "coverage"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/__tests__/**",
+        "test/**"
+      ],
+      "rules": {
+        "typescript/unbound-method": "off"
+      }
+    }
+  ]
+}

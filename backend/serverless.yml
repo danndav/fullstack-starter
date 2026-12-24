@@ -1,0 +1,52 @@
+# Optional: deploy the API to AWS Lambda + API Gateway with the Serverless Framework (v4).
+#   npm ci && npm run build && npx serverless@4 deploy --stage dev
+# Serverless v4 needs a (free for small teams) Serverless account: `npx serverless@4 login`.
+# Run migrations against the stage's database before or after deploying: DATABASE_URL=... npm run migration:run
+service: backend
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  memorySize: 1024
+  timeout: 29
+  logRetentionInDays: 30
+  tracing:
+    lambda: true
+  environment:
+    NODE_ENV: ${param:nodeEnv, 'staging'}
+    DATABASE_URL: ${env:DATABASE_URL}
+    DATABASE_SSL: ${env:DATABASE_SSL, 'true'}
+    JWT_SECRET: ${env:JWT_SECRET}
+    JWT_EXPIRES_IN: ${env:JWT_EXPIRES_IN, '1d'}
+    CORS_ORIGINS: ${env:CORS_ORIGINS}
+    COOKIE_SECURE: 'true'
+    COOKIE_DOMAIN: ${env:COOKIE_DOMAIN, ''}
+
+# Ship the compiled app as it is (no bundling): Nest needs TypeScript's decorator metadata, which bundlers drop.
+build:
+  esbuild: false
+package:
+  patterns:
+    - '!**'
+    - 'dist/**'
+    - '!dist/**/*.map'
+    - 'node_modules/**'
+    - 'package.json'
+
+functions:
+  api:
+    handler: dist/lambda.handler
+    events:
+      # Route everything to Nest; it already serves under /api/v1.
+      - http:
+          path: /
+          method: ANY
+      - http:
+          path: /{proxy+}
+          method: ANY
+
+params:
+  prod:
+    nodeEnv: production
